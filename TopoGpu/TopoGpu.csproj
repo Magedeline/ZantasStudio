@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Topo (the map editor) on its own, with the MonoGame (DirectX) map canvas from Zantas Studio instead of the
+    GDI+ one. Topo's source is compiled in place from the MT_Zenith repo; only MapCanvasControl.cs is swapped for
+    the fork in ../Topo, which falls back to GDI+ drawing if no DirectX device can be made.
+
+      dotnet build -p:TopoAi=false   standard edition (no MCP server / agent panel)
+      dotnet build                     Topo + AI
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RollForward>Major</RollForward>
+    <AssemblyName>TopoGpu</AssemblyName>
+    <RootNamespace>CELMapViewer</RootNamespace>
+    <Product>Topo (MonoGame)</Product>
+    <Description>Topo map editor for the CEL (Desolo Zantas) Celeste mod, with a MonoGame map canvas</Description>
+    <Version>1.6.7</Version>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS0108</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TopoDir>$(MSBuildThisFileDirectory)..\..\MT_Zenith\</TopoDir>
+    <ApplicationIcon>$(TopoDir)Topo.ico</ApplicationIcon>
+    <TopoAi Condition="'$(TopoAi)' == ''">true</TopoAi>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TopoAi)' == 'true'">
+    <DefineConstants>$(DefineConstants);TOPO_AI</DefineConstants>
+    <Product>Topo + AI (MonoGame)</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(TopoDir)**\*.cs"
+             Exclude="$(TopoDir)bin\**;$(TopoDir)obj\**;$(TopoDir)dist\**;$(TopoDir)ProceduralLevel\**;$(TopoDir)MapCanvasControl.cs"
+             Link="Topo\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\Gpu\MonoGameControl.cs" Link="Gpu\MonoGameControl.cs" />
+    <Compile Include="..\Topo\MapCanvasControl.cs" Link="Gpu\MapCanvasControl.cs" />
+    <EmbeddedResource Include="$(TopoDir)Topo.ico" LogicalName="Topo.ico" Link="Topo\Topo.ico" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TopoAi)' != 'true'">
+    <Compile Remove="$(TopoDir)MainForm.Ai.cs" />
+    <Compile Remove="$(TopoDir)Agent\AcpClient.cs;$(TopoDir)Agent\AgentAttachments.cs;$(TopoDir)Agent\AgentPanel.cs;$(TopoDir)Agent\IMapHost.cs;$(TopoDir)Agent\McpServer.cs;$(TopoDir)Agent\Prompts.cs" />
+    <Compile Remove="$(TopoDir)Agent\MapTools*.cs;$(TopoDir)Agent\Media*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MoonSharp" Version="2.0.0" />
+    <PackageReference Include="MonoGame.Framework.WindowsDX" Version="3.8.2.1105" />
+  </ItemGroup>
+
+</Project>

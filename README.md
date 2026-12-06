@@ -22,3 +22,12 @@ both apps keep building and releasing on their own.
 - `Topo/MapCanvasControl.cs`: fork of Topo's canvas. Rooms, tiles, sprites, triggers and entity boxes are drawn
   on the GPU; text, dashed overlays and Lönn-plugin entity art stay GDI+ on a transparent overlay. Keep the rest
   of this file in step with `MT_Zenith/MapCanvasControl.cs`.
+
+## Topo on its own (MonoGame canvas)
+
+`TopoGpu/` builds Topo by itself with the MonoGame (DirectX) map canvas, no Mount Zantas needed:
+
+    dotnet build TopoGpu\TopoGpu.csproj                  Topo + AI
+    dotnet build TopoGpu\TopoGpu.csproj -p:TopoAi=false  standard edition
+
+It compiles Topo's source from the MT_Zenith repo and swaps in the forked canvas; it falls back to GDI+ if no DirectX device can be made.

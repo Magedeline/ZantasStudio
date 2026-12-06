@@ -40,6 +40,13 @@
     <Product>Zantas Studio + AI</Product>
   </PropertyGroup>
 
+  <!-- TopoGpu/ is its own project (standalone Topo with the MonoGame canvas). -->
+  <ItemGroup>
+    <Compile Remove="TopoGpu\**" />
+    <EmbeddedResource Remove="TopoGpu\**" />
+    <None Remove="TopoGpu\**" />
+  </ItemGroup>
+
   <!-- Topo (namespace CELMapViewer) -->
   <ItemGroup>
     <Compile Include="$(TopoDir)**\*.cs"
