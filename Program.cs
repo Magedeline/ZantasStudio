@@ -33,6 +33,9 @@ internal static class Program
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) => ShowError(e.Exception);
 
+        // GameBanana 1-Click link (Options > 1-Click installs registered this exe for everest: links).
+        if (MountZantas.OneClickForm.TryRun(args)) return 0;
+
         // Topo's theme, applied only to Topo's own windows (Mount Zantas keeps its look).
         CELMapViewer.Themes.Select(CELMapViewer.AppSettings.Load().Theme);
         TopoThemeHook.Install();
