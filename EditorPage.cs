@@ -42,7 +42,7 @@ internal static class Shell
 internal sealed class EditorPage : MountZantas.Page
 {
     private readonly Panel _editorHost = new() { Dock = DockStyle.Fill };
-    private readonly Panel _side = new() { Dock = DockStyle.Left, Width = 420, Visible = false };
+    private readonly Panel _side = new() { Dock = DockStyle.Left, Width = 480, Visible = false };
     private readonly Label _status = Ui.Lbl("", 9.5f, false, Brand.Dim);
     private TopoEditor? _editor;
 
