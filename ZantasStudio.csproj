@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Zantas Studio: Mount Zantas (launcher / mod manager) and Topo (map editor) in one Windows app.
+    WinForms is the shell; the map canvas is drawn with MonoGame (DirectX) inside a WinForms control.
+
+    The source of both apps is compiled in place from their own repos (linked, not copied), so Topo and
+    Mount Zantas keep building and releasing on their own. Only the files that had to change for the merged
+    app are forked into this folder (see Topo/MapCanvasControl.cs) and removed from the linked set.
+
+    Editions, as in Topo:
+      dotnet build -p:TopoAi=false   no MCP server, no agent panel, no AI code in the exe
+      dotnet build                     with Topo's AI features (TOPO_AI)
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RollForward>Major</RollForward>
+    <AssemblyName>ZantasStudio</AssemblyName>
+    <RootNamespace>ZantasStudio</RootNamespace>
+    <StartupObject>ZantasStudio.Program</StartupObject>
+    <Product>Zantas Studio</Product>
+    <Description>Mount Zantas launcher and the Topo map editor for Celeste, with a MonoGame map canvas</Description>
+    <Version>0.1.0</Version>
+    <!-- Mount Zantas is written without nullable annotations; don't drown the build in its nullable warnings. -->
+    <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8605;CS8618;CS8619;CS8620;CS8622;CS8625;CS8629;CS8632;CS8765;CS8767</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TopoDir>$(MSBuildThisFileDirectory)..\MT_Zenith\</TopoDir>
+    <ZantasDir>$(MSBuildThisFileDirectory)..\MountZantas\</ZantasDir>
+    <ApplicationIcon>$(ZantasDir)app.ico</ApplicationIcon>
+    <TopoAi Condition="'$(TopoAi)' == ''">true</TopoAi>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TopoAi)' == 'true'">
+    <DefineConstants>$(DefineConstants);TOPO_AI</DefineConstants>
+    <Product>Zantas Studio + AI</Product>
+  </PropertyGroup>
+
+  <!-- Topo (namespace CELMapViewer) -->
+  <ItemGroup>
+    <Compile Include="$(TopoDir)**\*.cs"
+             Exclude="$(TopoDir)bin\**;$(TopoDir)obj\**;$(TopoDir)dist\**;$(TopoDir)ProceduralLevel\**;$(TopoDir)MapCanvasControl.cs"
+             Link="Topo\%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(TopoDir)Topo.ico" LogicalName="Topo.ico" Link="Topo\Topo.ico" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TopoAi)' != 'true'">
+    <Compile Remove="$(TopoDir)MainForm.Ai.cs" />
+    <Compile Remove="$(TopoDir)Agent\AcpClient.cs;$(TopoDir)Agent\AgentAttachments.cs;$(TopoDir)Agent\AgentPanel.cs;$(TopoDir)Agent\IMapHost.cs;$(TopoDir)Agent\McpServer.cs;$(TopoDir)Agent\Prompts.cs" />
+    <Compile Remove="$(TopoDir)Agent\MapTools*.cs;$(TopoDir)Agent\Media*.cs" />
+  </ItemGroup>
+
+  <!-- Mount Zantas WinForms app and its core (namespace MountZantas). The core's types are internal and only
+       visible to MountZantas.exe, so its sources are compiled into this assembly too. -->
+  <ItemGroup>
+    <Compile Include="$(ZantasDir)*.cs" Link="MountZantas\%(Filename)%(Extension)" />
+    <Compile Include="$(ZantasDir)core\*.cs" Link="MountZantas\core\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(ZantasDir)loader\ZantasLoader.zip" LogicalName="ZantasLoader.zip" Link="MountZantas\ZantasLoader.zip"
+                      Condition="Exists('$(ZantasDir)loader\ZantasLoader.zip')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MoonSharp" Version="2.0.0" />
+    <PackageReference Include="System.IO.Hashing" Version="8.0.0" />
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="2.88.9" />
+    <PackageReference Include="MonoGame.Framework.WindowsDX" Version="3.8.2.1105" />
+  </ItemGroup>
+
+</Project>
