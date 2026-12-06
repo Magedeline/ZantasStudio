@@ -54,6 +54,7 @@
              Link="Topo\%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(TopoDir)Topo.ico" LogicalName="Topo.ico" Link="Topo\Topo.ico" />
   </ItemGroup>
+  <Import Project="$(TopoDir)TopoMl.props" />
   <ItemGroup Condition="'$(TopoAi)' != 'true'">
     <Compile Remove="$(TopoDir)MainForm.Ai.cs" />
     <Compile Remove="$(TopoDir)Agent\AcpClient.cs;$(TopoDir)Agent\AgentAttachments.cs;$(TopoDir)Agent\AgentPanel.cs;$(TopoDir)Agent\IMapHost.cs;$(TopoDir)Agent\McpServer.cs;$(TopoDir)Agent\Prompts.cs" />
